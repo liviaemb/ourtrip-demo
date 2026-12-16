@@ -1,4 +1,4 @@
-@portfolio @mobile @security
+@portfolio @mobile @security @regression
 Feature: Public portfolio isolation
   Scenario: Explore and reset a fictional trip
     Given I open the public portfolio without signing in
@@ -7,6 +7,7 @@ Feature: Public portfolio isolation
     When I reset the portfolio
     Then the original booking returns without any backend requests
 
+  @negative @attachments
   Scenario: A PDF cannot be published as a gallery photo
     Given I open the sample gallery
     When I select a PDF for a new photo

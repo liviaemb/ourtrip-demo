@@ -3,7 +3,7 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  verify:
+  quality:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -18,11 +18,89 @@ jobs:
       - run: npm audit
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://canary.example.test
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_canary
       - run: npm run check:build
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run test:e2e
+      - name: Publish e2e reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          retention-days: 7
+          path: |
+            playwright-report/
+            reports/junit.xml
+      - name: Publish e2e failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          retention-days: 7
+          path: test-results/
+          if-no-files-found: ignore
+
+  bdd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:bdd
+      - name: Publish bdd reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bdd-reports
+          retention-days: 7
+          path: |
+            playwright-report/
+            reports/junit.xml
+            reports/cucumber.json
+      - name: Publish bdd failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bdd-failures
+          retention-days: 7
+          path: test-results/
+          if-no-files-found: ignore
