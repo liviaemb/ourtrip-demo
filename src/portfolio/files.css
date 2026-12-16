@@ -1,0 +1,13 @@
+.demo-file { overflow-wrap: anywhere; }
+.demo-file img { width: 100%; max-height: 42vh; object-fit: contain; }
+.demo-file .modal img { max-height: 70vh; }
+.demo-file input[hidden] { display: none; }
+.demo-notice {
+  border-left: 5px solid var(--yellow);
+  padding-left: 12px;
+  margin-bottom: 20px;
+  font-size: .93rem;
+}
+.demo-notice strong { display: block; }
+.demo-file > p { margin-block: 10px; }
+.demo-file [role="alert"] { border-left: 5px solid var(--pink); padding-left: 10px; }

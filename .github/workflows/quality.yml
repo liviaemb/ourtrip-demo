@@ -1,0 +1,28 @@
+name: Demo quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://canary.example.test
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_canary
+      - run: npm run check:build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
