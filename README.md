@@ -56,15 +56,15 @@ Open the local URL printed by Vite. To inspect the production version, run `npm 
 
 ## Quality engineering
 
-These local results cover the **standalone demo only**. They exclude the original OURTRIP application’s authentication, database, offline and private integration suites. The existing live demo is a separate deployment.
+These checks cover the **standalone demo only**. They exclude the original OURTRIP application’s authentication, database, offline and private integration suites. The existing live demo is a separate deployment.
 
-| Standalone suite | Passed | Coverage |
+| Standalone suite | Executions | Coverage |
 | --- | ---: | --- |
 | Node | 3 | Monetary input and formatting |
 | Playwright E2E | 20 | 10 workflows on each of two Chromium profiles |
-| Gherkin BDD | 2 | Mobile booking reset and gallery validation |
+| Gherkin BDD | 170 | 85 scenarios on each of two Chromium profiles |
 
-The 22 browser executions include the two BDD scenarios. Mobile coverage uses emulation.
+The full run has 190 browser executions. Mobile coverage uses emulation. See the [test guide and coverage matrix](docs/testing.md) for filters, reports and scenario counts.
 
 ```sh
 npm run lint
@@ -79,7 +79,7 @@ npm run test:browser
 
 - Node’s test runner checks conversion to integer cents, invalid precision, limits and input formatting.
 - Playwright exercises the production build on desktop Chromium and an emulated Pixel 7. Coverage includes route navigation, browser storage, money calculations, file previews, download integrity and recovery from quota errors.
-- Playwright BDD generates executable tests from Gherkin for booking restoration and invalid gallery files. The browser command runs both suites and starts its own preview on port 4181. Set `CHROMIUM_PATH` to use an installed Chromium executable.
+- Playwright BDD generates executable tests from Gherkin across all eight sections and cross-cutting behaviors. The browser command runs both suites and starts its own preview on port 4181. Set `CHROMIUM_PATH` to use an installed Chromium executable.
 - The build check inspects the output inventory, policy, credential markers and image metadata markers. GitHub Actions runs these checks on pushes and pull requests with read-only repository access. The workflow has no deployment step.
 
 ## Demo boundaries
