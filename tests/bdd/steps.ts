@@ -11,6 +11,7 @@ When('I navigate to the sample bookings and delete a stay', async ({ page }) => 
   await page.getByRole('button', { name: 'Open menu' }).click()
   await page.locator('#navigation').getByText('Bookings').click()
   await page.getByRole('article').filter({ hasText: 'Lemon Courtyard' }).getByText('Delete').click()
+  await expect(page.getByText('Lemon Courtyard')).toHaveCount(0)
 })
 
 Then('the stay is still missing after reload', async ({ page }) => {
